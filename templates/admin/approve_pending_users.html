@@ -1,0 +1,109 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}Approve Pending Users | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+    &rsaquo; Approve Pending Users
+</div>
+{% endblock %}
+
+{% block content %}
+<h1>Approve Pending Users</h1>
+
+{% if pending_profiles %}
+    <form method="post" id="approve-form">
+        {% csrf_token %}
+        <div style="margin: 20px 0;">
+            <button type="submit" class="button" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                ✓ Approve Selected Users
+            </button>
+            <a href="{% url 'admin:core_profile_changelist' %}?is_approved__exact=0" class="button">
+                View All Pending in Profiles
+            </a>
+        </div>
+        
+        <div class="module">
+            <table id="result_list" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 20px;">
+                            <input type="checkbox" id="select-all" title="Select all">
+                        </th>
+                        <th scope="col">Username</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Date Joined</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for profile in pending_profiles %}
+                    <tr class="{% cycle 'row1' 'row2' %}">
+                        <td>
+                            <input type="checkbox" name="profile_ids" value="{{ profile.id }}" class="profile-checkbox">
+                        </td>
+                        <td><strong>{{ profile.user.username }}</strong></td>
+                        <td>{{ profile.user.email|default:"—" }}</td>
+                        <td>
+                            <span class="badge {% if profile.role == 'client' %}badge-info{% else %}badge-success{% endif %}">
+                                {{ profile.get_role_display() }}
+                            </span>
+                        </td>
+                        <td>{{ profile.user.date_joined|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'admin:core_profile_change' profile.id %}" class="button" style="padding: 5px 10px; font-size: 12px; text-decoration: none;">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div style="margin: 20px 0;">
+            <button type="submit" class="button" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                ✓ Approve Selected Users
+            </button>
+        </div>
+    </form>
+    
+    <script>
+        // Select all checkbox functionality
+        document.getElementById('select-all').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.profile-checkbox');
+            checkboxes.forEach(cb => cb.checked = this.checked);
+        });
+    </script>
+{% else %}
+    <div class="module" style="padding: 20px; text-align: center;">
+        <p style="font-size: 16px; color: #10b981;">✓ No pending users! All users have been approved.</p>
+        <a href="{% url 'admin:index' %}" class="button">Back to Dashboard</a>
+    </div>
+{% endif %}
+
+<style>
+    .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .badge-info {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    .badge-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    #result_list tbody tr:hover {
+        background-color: #f8fafc;
+    }
+</style>
+{% endblock %}
+

@@ -1,0 +1,139 @@
+I want you to build a complete MVP escrow web application called “WorkSure”.
+
+Project Overview
+
+WorkSure is an escrow platform for freelancers and clients. Clients post jobs and fund them. Funds are held in escrow until work is completed and approved, then released to the freelancer.
+
+Tech Stack
+
+Backend: Django (latest stable)
+
+Database: SQLite (default Django DB)
+
+Frontend: Bootstrap 5 + HTML + minimal JavaScript
+
+Authentication: Django auth system
+
+User Roles
+
+Client
+
+Register & login
+
+Create job/project
+
+Fund project (simulate escrow, no real payments)
+
+Approve or reject submitted work
+
+Freelancer
+
+Register & login
+
+Browse available jobs
+
+Accept a job
+
+Submit completed work
+
+Admin
+
+Django admin dashboard
+
+Approve users
+
+View all jobs and transactions
+
+Resolve disputes
+
+Core Features (MVP)
+
+User registration with role selection (Client / Freelancer)
+
+Job posting & job listing
+
+Escrow simulation:
+
+Client funds project → status = “In Escrow”
+
+Freelancer submits work → status = “Pending Approval”
+
+Client approves → status = “Released”
+
+Simple dispute flag
+
+Models to Implement
+
+User (extend Django User)
+
+Profile (role: client/freelancer)
+
+Job
+
+EscrowTransaction
+
+Submission
+
+Pages / UI
+
+Landing page
+
+Login / Register pages
+
+Client dashboard
+
+Freelancer dashboard
+
+Job detail page
+
+Admin panel (default Django admin, customized)
+
+Requirements
+
+Use clean folder structure
+
+Use class-based views where possible
+
+Include comments explaining each major section
+
+Use realistic Bootstrap UI cards, tables, and dashboards
+
+No external APIs (simulate payments)
+
+Output Instructions
+
+Generate:
+
+Django project structure
+
+Models (models.py)
+
+Views (views.py)
+
+URLs (urls.py)
+
+Templates (Bootstrap-based HTML)
+
+Admin customizations
+
+Proceed step-by-step and wait after each major section before continuing
+
+Build this as if it were a final-year university project in Kenya that could later be scaled into a real startup.
+
+🔹 HOW TO USE THIS IN CURSOR (IMPORTANT)
+
+Open Cursor
+
+Create an empty Django project folder
+
+Paste the prompt into Cursor Chat
+
+Let it:
+
+Scaffold the project
+
+Then ask it to “continue” after each section
+
+If it generates partial code, tell it:
+
+“Continue from where you stopped”

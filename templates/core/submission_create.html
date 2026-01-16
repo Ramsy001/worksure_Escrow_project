@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Work - WorkSure{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Job: {{ job.title }}</h5>
+                <p class="text-muted mb-0">Budget: KSh {{ job.budget }}</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body p-5">
+                <h2 class="card-title mb-4">
+                    <i class="bi bi-upload"></i> Submit Completed Work
+                </h2>
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong> Please correct the errors below.
+                            {{ form.errors }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        <small class="form-text text-muted">Describe the work you completed for this job.</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_file_upload" class="form-label">{{ form.file_upload.label }}</label>
+                        {{ form.file_upload }}
+                        <small class="form-text text-muted">Upload any files related to your work (optional).</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_screenshots" class="form-label">{{ form.screenshots.label }}</label>
+                        {{ form.screenshots }}
+                        <small class="form-text text-muted">{{ form.screenshots.help_text }}</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_external_link" class="form-label">{{ form.external_link.label }}</label>
+                        {{ form.external_link }}
+                        <small class="form-text text-muted">Provide an external link (demo, GitHub) if applicable (optional).</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'job_detail' job.pk %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Submit Work</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

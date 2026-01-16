@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Approve Submission - WorkSure{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body p-5">
+                <h2 class="card-title mb-4">
+                    <i class="bi bi-check-circle"></i> Approve Submission
+                </h2>
+                
+                <div class="alert alert-warning mb-4">
+                    <h5>Job: {{ job.title }}</h5>
+                    <p class="mb-0"><strong>Amount to Release:</strong> KSh {{ job.budget }}</p>
+                </div>
+                
+                {% if job.submission %}
+                    <div class="mb-4">
+                        <h6>Submission Details:</h6>
+                        <p class="text-muted">{{ job.submission.description|linebreaks }}</p>
+                        {% if job.submission.file_upload %}
+                            <p><a href="{{ job.submission.file_upload.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-download"></i> Download File
+                            </a></p>
+                        {% endif %}
+
+                        {% if job.submission.screenshots.all %}
+                            <div class="mb-3">
+                                <strong>Screenshots:</strong>
+                                <div class="row g-2 mt-1">
+                                    {% for screenshot in job.submission.screenshots.all %}
+                                    <div class="col-md-4">
+                                        <img src="{{ screenshot.image.url }}" alt="screenshot" class="img-fluid" style="border:1px solid #e9ecef; padding:4px; background:#fff; cursor:pointer;" onclick="window.open('{{ screenshot.image.url }}', '_blank')"/>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if job.submission.external_link %}
+                            <p><strong>Link:</strong> <a href="{{ job.submission.external_link }}" target="_blank">{{ job.submission.external_link }}</a></p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                
+                <p class="mb-4">By approving this submission, the escrow amount will be released to the freelancer.</p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'job_detail' job.pk %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success">Approve & Release Escrow</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

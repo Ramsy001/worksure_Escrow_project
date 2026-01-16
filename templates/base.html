@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}WorkSure - Escrow Platform{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #6a3f91 100%);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .footer {
+            background-color: #1e293b;
+            color: white;
+            margin-top: 50px;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="bi bi-shield-check"></i> WorkSure
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'chat_list' %}">
+                                <i class="bi bi-chat-dots"></i> Chats
+                            </a>
+                        </li>
+                        {% if user.profile.role == 'freelancer' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'job_list' %}">Browse Jobs</a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 WorkSure. All rights reserved.</p>
+            <p class="text-muted small mt-2">Secure Escrow Platform for Freelancers and Clients</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+
+<!-- Chatbot widget (simple) -->
+<style>
+    .ws-chat-toggle {position: fixed; right: 20px; bottom: 20px; z-index: 1050}
+    .ws-chat-window {position: fixed; right: 20px; bottom: 80px; width: 320px; max-height: 500px; background: white; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.1); overflow: hidden; display: none; z-index: 1050}
+    .ws-chat-header {background: linear-gradient(135deg,#667eea,#764ba2); color: #fff; padding: 10px; font-weight: 600}
+    .ws-chat-body {padding:10px; height: 320px; overflow:auto}
+    .ws-chat-input {padding:10px; border-top:1px solid #eee; display:flex; gap:6px}
+    .ws-chat-msg {margin:6px 0}
+    .ws-chat-msg.user {text-align:right}
+    .ws-chat-msg.bot {text-align:left}
+</style>
+
+<div class="ws-chat-toggle">
+    <button id="wsToggle" class="btn btn-primary">Help</button>
+</div>
+
+<div id="wsChat" class="ws-chat-window">
+    <div class="ws-chat-header">WorkSure Assistant</div>
+    <div id="wsBody" class="ws-chat-body">
+        <div class="ws-chat-msg bot">Hi — ask me about posting jobs, funding, submissions, or disputes.</div>
+    </div>
+    <div class="ws-chat-input">
+        <input id="wsInput" class="form-control" placeholder="Type a message..." />
+        <button id="wsSend" class="btn btn-primary">Send</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        const toggle = document.getElementById('wsToggle');
+        const win = document.getElementById('wsChat');
+        const body = document.getElementById('wsBody');
+        const input = document.getElementById('wsInput');
+        const send = document.getElementById('wsSend');
+        function addMsg(text, cls){
+            const d = document.createElement('div'); d.className = 'ws-chat-msg '+cls; d.textContent = text; body.appendChild(d); body.scrollTop = body.scrollHeight;
+        }
+        toggle.addEventListener('click', ()=>{ win.style.display = win.style.display==='block' ? 'none' : 'block'; input.focus(); });
+        send.addEventListener('click', sendMsg);
+        input.addEventListener('keydown', function(e){ if(e.key==='Enter'){ sendMsg(); e.preventDefault(); }});
+        function getCSRF(){
+            const name='csrftoken';
+            const match = document.cookie.split(';').map(c=>c.trim()).find(c=>c.startsWith(name+'='));
+            return match ? decodeURIComponent(match.split('=')[1]) : '';
+        }
+        function sendMsg(){
+            const text = input.value.trim(); if(!text) return; addMsg(text,'user'); input.value='';
+            fetch('{% url "chatbot" %}',{
+                method:'POST',
+                headers:{'Content-Type':'application/json','X-CSRFToken':getCSRF()},
+                body: JSON.stringify({message:text})
+            }).then(r=>r.json()).then(data=>{ addMsg(data.reply||'No reply','bot'); }).catch(()=>{ addMsg('Service unavailable','bot'); });
+        }
+    })();
+</script>
+
+

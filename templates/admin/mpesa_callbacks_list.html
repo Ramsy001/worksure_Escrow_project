@@ -1,0 +1,43 @@
+{% extends 'admin/base_site.html' %}
+{% load static %}
+
+{% block content %}
+<h1>Saved MPesa Callbacks</h1>
+{% if files %}
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Filename</th>
+      <th>Size (bytes)</th>
+      <th>Modified</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for f in files %}
+    <tr>
+      <td>{{ f.name }}</td>
+      <td>{{ f.size }}</td>
+      <td>{{ f.modified }}</td>
+      <td>
+        <form method="post" style="display:inline">{% csrf_token %}
+          <input type="hidden" name="filename" value="{{ f.name }}">
+          <button name="action" value="view" class="button">View</button>
+        </form>
+        <form method="post" style="display:inline">{% csrf_token %}
+          <input type="hidden" name="filename" value="{{ f.name }}">
+          <button name="action" value="download" class="button">Download</button>
+        </form>
+        <form method="post" style="display:inline" onsubmit="return confirm('Delete this file?');">{% csrf_token %}
+          <input type="hidden" name="filename" value="{{ f.name }}">
+          <button name="action" value="delete" class="button">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No saved callback files were found.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Jobs - WorkSure{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-search"></i> Browse Available Jobs</h2>
+    <a href="{% url 'freelancer_dashboard' %}" class="btn btn-outline-primary">Back to Dashboard</a>
+</div>
+
+{% if jobs %}
+    <div class="row">
+        {% for job in jobs %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ job.title }}</h5>
+                    <p class="card-text text-muted">{{ job.description|truncatewords:30 }}</p>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-primary fs-6">KSh {{ job.budget }}</span>
+                        {% if job.deadline %}
+                            <small class="text-muted"><i class="bi bi-calendar"></i> Deadline: {{ job.deadline|date:"M d, Y" }}</small>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <small class="text-muted">Posted by: {{ job.client.username }}</small>
+                        <a href="{% url 'job_detail' job.pk %}" class="btn btn-sm btn-primary">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+            <p class="text-muted mt-3">No available jobs at the moment.</p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+

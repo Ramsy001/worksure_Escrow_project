@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat - {{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <!-- Job Header -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">{{ job.title }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Client:</strong> {{ job.client.get_full_name|default:job.client.username }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Freelancer:</strong> {{ job.freelancer.get_full_name|default:job.freelancer.username }}
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <strong>Budget:</strong> ${{ job.budget }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Status:</strong> <span class="badge bg-info">{{ job.get_status_display }}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'job_detail' job.id %}" class="btn btn-sm btn-outline-primary mt-3">View Job Details</a>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="card mb-4" style="height: 500px; overflow-y: auto; background-color: #f8f9fa;">
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="mb-3">
+                                <div class="d-flex {% if message.sender == request.user %}justify-content-end{% endif %}">
+                                    <div style="max-width: 70%;">
+                                        <div class="{% if message.sender == request.user %}bg-primary text-white{% else %}bg-light{% endif %} p-3 rounded">
+                                            <small class="text-muted d-block mb-1">
+                                                <strong>
+                                                    {% if message.sender == job.client %}
+                                                        Client: {{ message.sender.username }}
+                                                    {% else %}
+                                                        Freelancer: {{ message.sender.username }}
+                                                    {% endif %}
+                                                </strong>
+                                                <br>
+                                                <span class="{% if message.sender == request.user %}text-light{% endif %}">{{ message.created_at|date:"M d, Y H:i" }}</span>
+                                            </small>
+                                            <p class="mb-0">{{ message.content }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted mt-5">
+                            <p>No messages yet. Start the conversation!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Send Message Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Send Message</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            {{ form.content }}
+                            {% if form.content.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {{ form.content.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="mt-4">
+                <a href="{% url 'chat_list' %}" class="btn btn-outline-secondary">Back to Chats</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-body {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+</style>
+{% endblock %}

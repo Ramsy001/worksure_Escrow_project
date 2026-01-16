@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Pending Approval - WorkSure{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card text-center">
+            <div class="card-body p-5">
+                <div class="mb-4">
+                    <i class="bi bi-hourglass-split" style="font-size: 4rem; color: #f59e0b;"></i>
+                </div>
+                <h2 class="card-title mb-3">Account Pending Approval</h2>
+                <p class="text-muted mb-4">
+                    Your account has been created successfully, but it's currently pending admin approval.
+                    You'll be able to access all features once an administrator approves your account.
+                </p>
+                <a href="{% url 'logout' %}" class="btn btn-primary">Logout</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - WorkSure{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h2>{{ job.title }}</h2>
+                    <span class="badge 
+                        {% if job.status == 'open' %}bg-success
+                        {% elif job.status == 'in_escrow' or job.status == 'in_progress' %}bg-warning
+                        {% elif job.status == 'pending_approval' %}bg-info
+                        {% elif job.status == 'released' %}bg-primary
+                        {% elif job.status == 'disputed' %}bg-danger
+                        {% else %}bg-secondary{% endif %} fs-6">
+                        {{ job.get_status_display }}
+                    </span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Budget:</strong> <span class="badge bg-primary fs-6">KSh {{ job.budget }}</span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Client:</strong> {{ job.client.username }}
+                </div>
+                
+                {% if job.freelancer %}
+                    <div class="mb-3">
+                        <strong>Freelancer:</strong> {{ job.freelancer.username }}
+                    </div>
+                {% endif %}
+                
+                {% if job.deadline %}
+                    <div class="mb-3">
+                        <strong>Deadline:</strong> {{ job.deadline|date:"F d, Y" }}
+                    </div>
+                {% endif %}
+                
+                <hr>
+                
+                <h5>Description</h5>
+                <p class="text-muted">{{ job.description|linebreaks }}</p>
+                
+                <div class="mt-3">
+                    <small class="text-muted">Created: {{ job.created_at|date:"F d, Y" }}</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Submission Section -->
+        {% if submission %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-check"></i> Work Submission</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Status:</strong> 
+                    <span class="badge 
+                        {% if submission.status == 'approved' %}bg-success
+                        {% elif submission.status == 'rejected' %}bg-danger
+                        {% else %}bg-warning{% endif %}">
+                        {{ submission.get_status_display }}
+                    </span>
+                </p>
+                <p><strong>Description:</strong></p>
+                <p class="text-muted">{{ submission.description|linebreaks }}</p>
+                
+                {% if submission.file_upload %}
+                    <p><strong>File:</strong> 
+                        <a href="{{ submission.file_upload.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i> Download
+                        </a>
+                    </p>
+                {% endif %}
+
+                {% if submission.screenshots.all %}
+                    <div class="mb-3">
+                        <strong>Screenshots:</strong>
+                        <div class="row g-2 mt-2">
+                            {% for screenshot in submission.screenshots.all %}
+                            <div class="col-md-4">
+                                <img src="{{ screenshot.image.url }}" alt="screenshot" class="img-fluid" style="border:1px solid #e9ecef; padding:4px; background:#fff; cursor:pointer;" onclick="window.open('{{ screenshot.image.url }}', '_blank')"/>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    <div class="alert alert-info">
+                        <strong>Client Feedback:</strong> {{ submission.client_feedback }}
+                    </div>
+                {% endif %}
+                
+                <small class="text-muted">Submitted: {{ submission.submitted_at|date:"F d, Y" }}</small>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Action Buttons -->
+        <div class="card">
+            <div class="card-body">
+                <h5>Actions</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if can_accept %}
+                        <a href="{% url 'job_accept' job.pk %}" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Accept Job
+                        </a>
+                    {% endif %}
+                    
+                    {% if can_fund %}
+                        <a href="{% url 'job_fund' job.pk %}" class="btn btn-primary">
+                            <i class="bi bi-credit-card"></i> Fund Job
+                        </a>
+                    {% endif %}
+                    {% comment %} Allow freelancer to start work even if not funded {% endcomment %}
+                    {% if user.is_authenticated and user == job.freelancer and job.status != 'in_progress' and job.status != 'pending_approval' %}
+                        <a href="{% url 'job_start' job.pk %}" class="btn btn-outline-primary">
+                            <i class="bi bi-play-circle"></i> Start Work
+                        </a>
+                    {% endif %}
+                    
+                    {% if can_submit %}
+                        <a href="{% url 'submission_create' job.pk %}" class="btn btn-info">
+                            <i class="bi bi-upload"></i> Submit Work
+                        </a>
+                    {% endif %}
+                    
+                    {% if can_approve %}
+                        <a href="{% url 'submission_approve' job.pk %}" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Approve & Release
+                        </a>
+                        <a href="{% url 'submission_reject' job.pk %}" class="btn btn-danger">
+                            <i class="bi bi-x-circle"></i> Reject
+                        </a>
+                    {% endif %}
+                    {% if user.is_authenticated and user == job.client %}
+                        <a href="{% url 'job_delete' job.pk %}" class="btn btn-outline-danger">
+                            <i class="bi bi-trash"></i> Delete Job
+                        </a>
+                    {% endif %}
+                    
+                    {% if job.status != 'disputed' and job.freelancer and user.is_authenticated %}
+                        {% if user == job.client or user == job.freelancer %}
+                            <a href="{% url 'dispute_create' job.pk %}" class="btn btn-warning">
+                                <i class="bi bi-exclamation-triangle"></i> Raise Dispute
+                            </a>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if job.freelancer and user.is_authenticated %}
+                        {% if user == job.client or user == job.freelancer %}
+                            <a href="{% url 'job_chat' job.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-chat-dots"></i> Chat
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Job Info Card -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Job Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Status:</strong><br>
+                    <span class="badge 
+                        {% if job.status == 'open' %}bg-success
+                        {% elif job.status == 'in_escrow' or job.status == 'in_progress' %}bg-warning
+                        {% elif job.status == 'pending_approval' %}bg-info
+                        {% elif job.status == 'released' %}bg-primary
+                        {% elif job.status == 'disputed' %}bg-danger
+                        {% else %}bg-secondary{% endif %}">
+                        {{ job.get_status_display }}
+                    </span>
+                </p>
+                <p><strong>Funded:</strong> 
+                    {% if job.is_funded %}
+                        <span class="badge bg-success">Yes</span>
+                    {% else %}
+                        <span class="badge bg-secondary">No</span>
+                    {% endif %}
+                </p>
+                <p><strong>Created:</strong> {{ job.created_at|date:"M d, Y" }}</p>
+                <p><strong>Last Updated:</strong> {{ job.updated_at|date:"M d, Y" }}</p>
+            </div>
+        </div>
+        
+        <!-- Total Escrow Amount Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Total Amount in Escrow</h5>
+            </div>
+            <div class="card-body text-center">
+                <h2 class="text-primary mb-3">KSh {{ job.budget }}</h2>
+                {% if user.is_authenticated and user == job.client and not job.is_funded %}
+                    <a href="{% url 'job_fund' job.pk %}" class="btn btn-success w-100">
+                        <i class="bi bi-credit-card"></i> Fund Escrow via MPesa
+                    </a>
+                {% elif job.is_funded %}
+                    <span class="badge bg-success fs-6">
+                        <i class="bi bi-check-circle"></i> Funded
+                    </span>
+                {% else %}
+                    <small class="text-muted">Awaiting client funding</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Transactions Card -->
+        {% if job.transactions.exists %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Escrow Transactions</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for transaction in job.transactions.all %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between">
+                            <span><strong>{{ transaction.get_transaction_type_display }}</strong></span>
+                            <span>KSh {{ transaction.amount }}</span>
+                        </div>
+                        <small class="text-muted">{{ transaction.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

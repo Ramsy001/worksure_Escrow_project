@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - WorkSure{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card text-center p-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <h1 class="display-4 mb-3"><i class="bi bi-shield-check"></i> WorkSure</h1>
+            <p class="lead">Secure Escrow Platform for Freelancers and Clients</p>
+            <p class="mb-4">Post jobs, fund securely, and release payments only when work is approved.</p>
+            {% if not user.is_authenticated %}
+                <div>
+                    <a href="{% url 'register' %}" class="btn btn-light btn-lg me-2">Get Started</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">Login</a>
+                </div>
+            {% else %}
+                <div>
+                    <a href="{% url 'dashboard' %}" class="btn btn-light btn-lg">Go to Dashboard</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row mb-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 text-center p-4">
+            <div class="mb-3">
+                <i class="bi bi-shield-lock" style="font-size: 3rem; color: #667eea;"></i>
+            </div>
+            <h4>Secure Escrow</h4>
+            <p class="text-muted">Funds are held securely until work is completed and approved.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 text-center p-4">
+            <div class="mb-3">
+                <i class="bi bi-people" style="font-size: 3rem; color: #667eea;"></i>
+            </div>
+            <h4>Trusted Platform</h4>
+            <p class="text-muted">Connect with verified freelancers and clients in a safe environment.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 text-center p-4">
+            <div class="mb-3">
+                <i class="bi bi-check-circle" style="font-size: 3rem; color: #667eea;"></i>
+            </div>
+            <h4>Easy Approval</h4>
+            <p class="text-muted">Simple workflow for submitting and approving completed work.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Jobs Section -->
+{% if recent_jobs %}
+<div class="row">
+    <div class="col-12">
+        <h3 class="mb-4">Recent Open Jobs</h3>
+        <div class="row">
+            {% for job in recent_jobs %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ job.title }}</h5>
+                        <p class="card-text text-muted">{{ job.description|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">KSh {{ job.budget }}</span>
+                            <a href="{% url 'job_detail' job.pk %}" class="btn btn-sm btn-outline-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if user.is_authenticated and user.profile.role == 'freelancer' %}
+            <div class="text-center mt-4">
+                <a href="{% url 'job_list' %}" class="btn btn-primary">View All Jobs</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+

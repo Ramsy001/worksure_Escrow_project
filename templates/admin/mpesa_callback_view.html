@@ -1,0 +1,7 @@
+{% extends 'admin/base_site.html' %}
+
+{% block content %}
+<h1>View callback: {{ filename }}</h1>
+<pre style="white-space: pre-wrap; background:#f8f9fa; padding:1rem; border-radius:4px;">{{ content }}</pre>
+<p><a href="{% url 'mpesa_callbacks_admin' %}">Back to list</a></p>
+{% endblock %}

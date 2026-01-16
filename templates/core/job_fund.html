@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Fund Job - WorkSure{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body p-5">
+                <h2 class="card-title mb-4">
+                    <i class="bi bi-credit-card"></i> Fund Job
+                </h2>
+                
+                <div class="alert alert-info mb-4">
+                    <h5>{{ job.title }}</h5>
+                    <p class="mb-0"><strong>Budget:</strong> KSh {{ job.budget }}</p>
+                    <small>This is a simulation. No real payment will be processed.</small>
+                </div>
+                
+                    <p class="mb-3">Enter your phone to receive an M-Pesa prompt to fund the job escrow.</p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Phone number</label>
+                            <input type="text" name="phone" class="form-control" placeholder="07XXXXXXXX or 2547XXXXXXXX" required />
+                        </div>
+                        <p><strong>Budget:</strong> KSh {{ job.budget }}</p>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button class="btn btn-primary" type="submit">Send M-Pesa Prompt</button>
+                            <a href="{% url 'job_detail' job.pk %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
